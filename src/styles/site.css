@@ -55,7 +55,8 @@ canvas {
 }
 
 /* Brand inks, used by the icon row, the card chips and the colour tiles. */
-.brand--instagram {
+.brand--instagram,
+.brand--kai {
   --ink: url(#instagram-ink) #ff0069;
   --pop: var(--tile);
   --tile: radial-gradient(130% 130% at 22% 112%, #ffd600 0%, #ff7a00 22%, #ff0069 46%, #d300c5 68%, #7638fa 100%);
@@ -592,6 +593,11 @@ canvas {
   inset: 45% 0 0;
   z-index: 1;
   background: linear-gradient(0deg, rgb(0 0 0 / 0.72), transparent);
+}
+
+/* The Kai card is a logo on black: no shade over it. */
+.card--photo.brand--kai::before {
+  content: none;
 }
 
 /* A pool of light under the pointer or the fingertip. */

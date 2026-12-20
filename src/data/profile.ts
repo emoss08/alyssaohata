@@ -4,12 +4,12 @@ import { siDiscord, siEtsy, siInstagram, siTiktok } from 'simple-icons';
 export const profile = {
   name: 'Alyssa Ohata',
   handle: '@alyssaoh__',
-  bio: 'God | Girl Mom | Entrepreneur | Streamer',
+  bio: '✝️ | Girl Mom | Esthetician | Content Creator',
 };
 
 export interface Link {
   /** Names the brand colours in site.css and the optional card photo. */
-  id: 'tiktok' | 'instagram' | 'discord' | 'etsy';
+  id: 'tiktok' | 'instagram' | 'discord' | 'etsy' | 'kai';
   /** The platform, read out for the round icon. */
   platform: string;
   /** Card title. */
@@ -25,6 +25,8 @@ export interface Link {
   href: string;
   /** SVG path on a 24×24 viewBox. */
   icon: string;
+  /** Show the card only, and leave it out of the row of round icons. */
+  cardOnly?: boolean;
 }
 
 /**
@@ -41,6 +43,15 @@ export const links: Link[] = [
     video: 'https://media.alyssaohata.com/tiktok-live.mp4',
   },
   { id: 'instagram', platform: 'Instagram', name: 'Instagram', href: 'https://instagram.com/alyssaoh__', icon: siInstagram.path },
+  // A second Instagram account, so it gets a card but not a second Instagram icon.
+  {
+    id: 'kai',
+    platform: 'Instagram',
+    name: 'Kai Beauty Aesthetics',
+    href: 'https://www.instagram.com/kaibeautyaesthetics/',
+    icon: siInstagram.path,
+    cardOnly: true,
+  },
   { id: 'discord', platform: 'Discord', name: 'Discord', href: 'https://discord.gg/W3ytHrtXJY', icon: siDiscord.path },
   {
     id: 'etsy',

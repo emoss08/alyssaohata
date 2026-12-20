@@ -9,7 +9,7 @@ import { signature } from '../lib/signature';
 import '../styles/site.css';
 
 const title = `${profile.name} (${profile.handle})`;
-const platforms = links.map((link) => link.platform);
+const platforms = [...new Set(links.map((link) => link.platform))];
 const description = `${profile.name} on ${platforms.slice(0, -1).join(', ')} and ${platforms.at(-1)}.`;
 
 const name = signature(profile.name);
@@ -107,7 +107,7 @@ const petals = await getImage({ src: required('petals'), width: 512, format: 'we
             <button class="blossom" type="button" aria-label="Send a gust of petals">🌸</button>
           </p>
           <ul class="icons">
-            {links.map((link, i) => (
+            {links.filter((link) => !link.cardOnly).map((link, i) => (
               <li style={`--n: ${i}`}>
                 <a class:list={['icon', `brand--${link.id}`]} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.platform}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={link.icon} /></svg>
