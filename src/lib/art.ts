@@ -1,5 +1,7 @@
+import path from 'node:path';
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
+import sharp from 'sharp';
 
 /**
  * Images are found by file name, so replacing one is a file drop followed by
@@ -8,8 +10,6 @@ import { getImage } from 'astro:assets';
  *   src/assets/art/portrait.*   hero photo (also blurred for the page backdrop)
  *   src/assets/art/petals.*     2×2 sheet of petals, transparent background
  *   src/assets/photos/<id>.*    optional photo for a link card
- *   src/assets/videos/<id>.mp4  optional silent loop for that card (plus .webm);
- *                               the photo is what shows until it plays
  */
 type Mod = { default: ImageMetadata };
 const art = import.meta.glob<Mod>('../assets/art/{portrait,petals}.{avif,webp,png,jpg,jpeg}', { eager: true });
@@ -28,13 +28,21 @@ export function required(name: 'portrait' | 'petals'): ImageMetadata {
 
 export const photo = (id: string) => find(photos, id);
 
-const videos = import.meta.glob<string>('../assets/videos/*.{mp4,webm}', { eager: true, query: '?url', import: 'default' });
-
-/** Sources for a card's video, smallest format first. */
-export function video(id: string) {
-  return ['webm', 'mp4']
-    .map((type) => ({ type: `video/${type}`, src: videos[`../assets/videos/${id}.${type}`] }))
-    .filter((source) => source.src);
+/**
+ * The page backdrop: the portrait shrunk and blurred once, here, at build
+ * time. Blurring it in the browser with a CSS filter meant re-blurring a
+ * full-screen layer on every frame, which is what made video stutter.
+ */
+export async function backdrop() {
+  const key = Object.keys(art).find((file) => /\/portrait\.\w+$/.test(file))!;
+  const file = path.join(process.cwd(), 'src/assets/art', key.split('/').pop()!);
+  const image = await sharp(file)
+    .resize(220)
+    .blur(8)
+    .modulate({ saturation: 1.35, brightness: 0.85 })
+    .webp({ quality: 62 })
+    .toBuffer();
+  return `data:image/webp;base64,${image.toString('base64')}`;
 }
 
 /** AVIF + WebP srcsets, never upscaling past the original. */

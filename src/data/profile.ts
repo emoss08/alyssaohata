@@ -16,6 +16,12 @@ export interface Link {
   name: string;
   /** Optional second line on the card. */
   detail?: string;
+  /**
+   * Optional silent video that loops inside the card while it is on screen.
+   * Hosted in the R2 bucket, which serves it in byte ranges (Safari needs that).
+   * The card's photo shows until the video plays.
+   */
+  video?: string;
   href: string;
   /** SVG path on a 24×24 viewBox. */
   icon: string;
@@ -26,7 +32,14 @@ export interface Link {
  * a file named after its id (tiktok.jpg, etsy.webp, …); otherwise a colour tile.
  */
 export const links: Link[] = [
-  { id: 'tiktok', platform: 'TikTok', name: 'TikTok', href: 'https://www.tiktok.com/@alyssaoh__', icon: siTiktok.path },
+  {
+    id: 'tiktok',
+    platform: 'TikTok',
+    name: 'TikTok',
+    href: 'https://www.tiktok.com/@alyssaoh__',
+    icon: siTiktok.path,
+    video: 'https://media.alyssaohata.com/tiktok-live.mp4',
+  },
   { id: 'instagram', platform: 'Instagram', name: 'Instagram', href: 'https://instagram.com/alyssaoh__', icon: siInstagram.path },
   { id: 'discord', platform: 'Discord', name: 'Discord', href: 'https://discord.gg/W3ytHrtXJY', icon: siDiscord.path },
   {

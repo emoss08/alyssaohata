@@ -2,14 +2,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "alyssaohata",
   "compatibility_date": "2026-12-20",
-  "main": "worker/index.js",
   "workers_dev": true,
   "preview_urls": true,
   "routes": [{ "pattern": "alyssaohata.com", "custom_domain": true }],
+  // A static site: Cloudflare serves dist/ as it is, with no Worker code.
   "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS",
-    // Everything else is served without running the Worker.
-    "run_worker_first": ["/_astro/*.mp4", "/_astro/*.webm"]
+    "directory": "./dist"
   }
 }

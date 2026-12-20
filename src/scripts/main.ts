@@ -123,9 +123,12 @@ if (drawing && !still.matches) {
     // Same clock as the CSS that reveals the letters.
     const began = drawing.startTime;
     const now = began == null ? -1 : Number(document.timeline.currentTime) - Number(began);
-    if (now > done) {
+    if (now > done + 600) {
+      // Written: swap the animated masks for plain letters, which cost
+      // nothing to repaint when the page scrolls.
       pen.classList.remove('is-writing');
-      signature.classList.add('is-signed');
+      ink.querySelectorAll('path[mask]').forEach((letter) => letter.removeAttribute('mask'));
+      ink.querySelector('defs')?.remove();
       return;
     }
     const pass = passes.find((p) => now >= p.start && now <= p.end);

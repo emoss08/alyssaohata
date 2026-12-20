@@ -90,20 +90,9 @@ canvas {
   width: 130%;
   height: 130lvh;
   object-fit: cover;
-  filter: blur(56px) saturate(1.35) brightness(0.85);
-  animation:
-    fade-in 1.6s ease backwards,
-    wander 36s ease-in-out infinite alternate;
-}
-
-/* The blurred colours drift slowly, so the page never sits quite still. */
-@keyframes wander {
-  from {
-    transform: translate3d(-3%, -2%, 0) scale(1);
-  }
-  to {
-    transform: translate3d(3%, 3%, 0) scale(1.16) rotate(4deg);
-  }
+  /* Already blurred at build time (src/lib/art.ts), and it does not move:
+     a full-screen layer that is filtered or animated costs every frame. */
+  animation: fade-in 1.6s ease backwards;
 }
 
 /* ───────── Petals ───────── */
@@ -180,14 +169,17 @@ canvas {
   animation: expose 1.8s var(--ease-out) backwards;
 }
 
-/* Scrolling eases the portrait back and down, so the page slides over it. */
-@supports (animation-timeline: scroll()) {
-  .hero__photo img {
+/* Scrolling eases the portrait back and down, so the page slides over it.
+   Desktop only: phones get plain scrolling. */
+@media (hover: hover) and (pointer: fine) {
+  @supports (animation-timeline: scroll()) {
+    .hero__photo img {
     animation:
       expose 1.8s var(--ease-out) backwards,
       recede linear both;
-    animation-timeline: auto, scroll(root);
-    animation-range: normal, 0 90vh;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 90vh;
+    }
   }
 }
 
@@ -213,7 +205,8 @@ canvas {
 
 @keyframes expose {
   from {
-    filter: brightness(0.3) blur(8px);
+    opacity: 0;
+    transform: scale(1.05);
   }
 }
 
@@ -229,9 +222,7 @@ canvas {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgb(0 0 0 / 0.42);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: rgb(0 0 0 / 0.5);
   color: #fff;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -295,7 +286,6 @@ canvas {
   margin: 0 auto;
   overflow: visible;
   fill: #fff;
-  filter: drop-shadow(0 2px 12px rgb(0 0 0 / 0.7));
 }
 
 /* Inside each letter's mask a wide stroke runs along the outline; where it
@@ -348,17 +338,6 @@ canvas {
 
 .signature__pen.is-writing {
   opacity: 1;
-}
-
-/* The finished signature catches the light once. */
-.signature.is-signed .signature__ink {
-  animation: signed 1.6s ease-out;
-}
-
-@keyframes signed {
-  from {
-    filter: drop-shadow(0 2px 12px rgb(0 0 0 / 0.7)) drop-shadow(0 0 16px rgb(246 185 203 / 0.95));
-  }
 }
 
 .handle {
@@ -543,8 +522,14 @@ canvas {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   user-select: none;
-  transform: perspective(900px) rotateX(calc(var(--ty) * -3.5deg)) rotateY(calc(var(--tx) * 3.5deg));
   transition: transform 0.7s var(--ease-out);
+}
+
+/* With a mouse, the card leans a few degrees toward the pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .card {
+    transform: perspective(900px) rotateX(calc(var(--ty) * -3.5deg)) rotateY(calc(var(--tx) * 3.5deg));
+  }
 }
 
 .card--photo {
@@ -564,9 +549,7 @@ canvas {
 }
 
 .card__media {
-  transition:
-    transform 1.4s var(--ease-out),
-    filter 0.8s ease;
+  transition: transform 1.4s var(--ease-out);
 }
 
 .card__video {
@@ -579,8 +562,7 @@ canvas {
   opacity: 0;
   transition:
     opacity 0.6s ease,
-    transform 1.4s var(--ease-out),
-    filter 0.8s ease;
+    transform 1.4s var(--ease-out);
 }
 
 .card__video.is-playing {
@@ -617,8 +599,7 @@ canvas {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: radial-gradient(60% 90% at var(--mx) var(--my), rgb(255 255 255 / 0.3), transparent 70%);
-  mix-blend-mode: soft-light;
+  background: radial-gradient(60% 90% at var(--mx) var(--my), rgb(255 255 255 / 0.16), transparent 70%);
   opacity: 0;
   transition: opacity 0.7s ease;
 }
@@ -670,7 +651,6 @@ canvas {
   .card:hover .card__media,
   .card:hover .card__video {
     transform: scale(1.06);
-    filter: brightness(1.06);
   }
 
   .card:hover .card__light {
@@ -684,7 +664,7 @@ canvas {
 
 /* Touch feedback: the card dips under the finger and light blooms there. */
 .card.is-pressed {
-  transform: perspective(900px) rotateX(calc(var(--ty) * -3.5deg)) rotateY(calc(var(--tx) * 3.5deg)) scale(0.96);
+  transform: scale(0.96);
   transition: transform 0.14s ease-out;
 }
 
@@ -742,6 +722,13 @@ canvas {
 /* ───────── Phones: the column becomes the page ───────── */
 
 @media (max-width: 620px) {
+  /* The column covers the whole screen here, so what sits behind it is
+     never seen. Not rendering it saves the phone a lot of work. */
+  .backdrop,
+  .petals--far {
+    display: none;
+  }
+
   .profile {
     min-height: 100svh;
     margin: 0;

@@ -4,7 +4,7 @@ import sans500 from '@fontsource/zen-kaku-gothic-new/files/zen-kaku-gothic-new-l
 import sans700 from '@fontsource/zen-kaku-gothic-new/files/zen-kaku-gothic-new-latin-700-normal.woff2?url';
 import Art from '../components/Art.astro';
 import { links, profile } from '../data/profile';
-import { photo, required, video } from '../lib/art';
+import { backdrop, photo, required } from '../lib/art';
 import { signature } from '../lib/signature';
 import '../styles/site.css';
 
@@ -14,8 +14,7 @@ const description = `${profile.name} on ${platforms.slice(0, -1).join(', ')} and
 
 const name = signature(profile.name);
 const portrait = required('portrait');
-// The page backdrop is the portrait itself, shrunk to a thumbnail and blurred.
-const backdrop = await getImage({ src: portrait, width: 96, format: 'webp', quality: 70 });
+const blurred = await backdrop();
 const petals = await getImage({ src: required('petals'), width: 512, format: 'webp', quality: 84 });
 ---
 <!doctype html>
@@ -61,7 +60,7 @@ const petals = await getImage({ src: required('petals'), width: 512, format: 'we
       </linearGradient>
     </svg>
 
-    <img class="backdrop" src={backdrop.src} alt="" aria-hidden="true" />
+    <img class="backdrop" src={blurred} alt="" aria-hidden="true" />
     <canvas class="petals petals--far" aria-hidden="true"></canvas>
 
     <main class="profile">
@@ -122,7 +121,6 @@ const petals = await getImage({ src: required('petals'), width: 512, format: 'we
       <nav class="cards" aria-label="Links">
         {links.map((link, i) => {
           const image = photo(link.id);
-          const clip = image ? video(link.id) : [];
           // A photo card takes the photo's own shape, between square-ish and wide.
           const ratio = image && Math.min(2.5, Math.max(0.8, image.width / image.height));
           return (
@@ -135,10 +133,8 @@ const petals = await getImage({ src: required('petals'), width: 512, format: 'we
                     <svg viewBox="0 0 24 24"><path d={link.icon} /></svg>
                   </span>
                 )}
-                {clip.length > 0 && (
-                  <video class="card__video" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true">
-                    {clip.map((source) => <source src={source.src} type={source.type} />)}
-                  </video>
+                {image && link.video && (
+                  <video class="card__video" src={link.video} muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true" />
                 )}
                 <span class="card__light" aria-hidden="true" />
                 <span class="card__chip" aria-hidden="true">

@@ -97,8 +97,9 @@ function buildSprites(sheet: HTMLImageElement) {
   return sprites;
 }
 
-function makePetal(near: boolean, width: number, height: number): Petal {
-  const z = near ? rand(0.5, 1) : rand(0, 0.5);
+/** `depth` is the [far, near] range the petal may sit in. */
+function makePetal(near: boolean, depth: [number, number], width: number, height: number): Petal {
+  const z = rand(depth[0], depth[1]);
   const length = 7 + z * z * 30; // on-screen petal length in CSS px
   return {
     x: rand(-0.1, 1.05) * width,
@@ -126,7 +127,7 @@ function makePetal(near: boolean, width: number, height: number): Petal {
 export function createPetals(farCanvas: HTMLCanvasElement, nearCanvas: HTMLCanvasElement, spriteUrl: string): Petals {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fields: Field[] = [
-    { canvas: farCanvas, ctx: farCanvas.getContext('2d')!, dpr: 1, maxDpr: 1.5 },
+    { canvas: farCanvas, ctx: farCanvas.getContext('2d')!, dpr: 1, maxDpr: 1 },
     { canvas: nearCanvas, ctx: nearCanvas.getContext('2d')!, dpr: 1, maxDpr: 2 },
   ];
 
@@ -142,11 +143,20 @@ export function createPetals(farCanvas: HTMLCanvasElement, nearCanvas: HTMLCanva
   let gustAt = -100;
   const pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, at: 0 };
 
+  // On phones the far canvas is hidden (the column covers it), so every
+  // petal goes on the near one and nothing is drawn where it can't be seen.
+  const layered = () => farCanvas.clientWidth > 0;
+
   function populate() {
     const area = width * height;
+    if (!layered()) {
+      const total = still.matches ? 5 : Math.round(Math.min(12, Math.max(8, area / 40000)));
+      petals = Array.from({ length: total }, () => makePetal(true, [0.1, 0.9], width, height));
+      return;
+    }
     const total = still.matches ? 9 : Math.round(Math.min(30, Math.max(12, area / 60000)));
     const nearCount = Math.round(total * 0.25);
-    petals = Array.from({ length: total }, (_, i) => makePetal(i < nearCount, width, height));
+    petals = Array.from({ length: total }, (_, i) => makePetal(i < nearCount, i < nearCount ? [0.5, 1] : [0, 0.5], width, height));
   }
 
   function resize() {
@@ -156,8 +166,10 @@ export function createPetals(farCanvas: HTMLCanvasElement, nearCanvas: HTMLCanva
     const grew = Math.abs(nextWidth - width) > 80 || !petals.length;
     width = nextWidth;
     height = nextHeight;
-    for (const field of fields) {
-      field.dpr = Math.min(window.devicePixelRatio || 1, field.maxDpr);
+    for (const field of layered() ? fields : [fields[1]]) {
+      // Sharp on a phone, but never more than about two million pixels to
+      // repaint per frame, however large the monitor.
+      field.dpr = Math.min(window.devicePixelRatio || 1, field.maxDpr, Math.sqrt(2_200_000 / (width * height)));
       field.canvas.width = Math.round(width * field.dpr);
       field.canvas.height = Math.round(height * field.dpr);
     }
@@ -185,7 +197,7 @@ export function createPetals(farCanvas: HTMLCanvasElement, nearCanvas: HTMLCanva
 
   function draw() {
     if (!sprites) return;
-    for (const field of fields) {
+    for (const field of layered() ? fields : [fields[1]]) {
       field.ctx.setTransform(1, 0, 0, 1, 0, 0);
       field.ctx.clearRect(0, 0, field.canvas.width, field.canvas.height);
     }
@@ -274,11 +286,12 @@ export function createPetals(farCanvas: HTMLCanvasElement, nearCanvas: HTMLCanva
   }
 
   function tick(now: number) {
+    // Book the next frame first, so one bad frame can never stop the loop.
+    frame = requestAnimationFrame(tick);
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
     step(dt);
     draw();
-    frame = requestAnimationFrame(tick);
   }
 
   function start() {
@@ -296,6 +309,10 @@ export function createPetals(farCanvas: HTMLCanvasElement, nearCanvas: HTMLCanva
   }
 
   new ResizeObserver(resize).observe(nearCanvas);
+  // Coming back to the tab, or back to the page from another app, restarts
+  // the loop in case the browser dropped it while the page was away.
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && start());
+  window.addEventListener('pageshow', start);
   still.addEventListener('change', () => {
     populate();
     start();
