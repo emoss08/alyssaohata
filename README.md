@@ -18,6 +18,7 @@ Rebuild after any change; responsive AVIF/WebP sizes are generated at build time
 Use Node 24 and run `npm ci`.
 
 - `npm run dev` for local development.
-- `npm run preview:cloudflare` builds and serves `dist/` with Wrangler at http://localhost:4321. While it runs, `npm run build` in another terminal refreshes what it serves.
+- `npm run preview:cloudflare` builds and serves the site with Wrangler at http://localhost:4321, the same way Cloudflare does. While it runs, `npm run build` in another terminal refreshes what it serves.
+- `npm run deploy` builds and deploys to the `alyssaohata` Worker (`wrangler.jsonc`).
 
-Cloudflare should run `npm run build` and serve `dist/`.
+The site is static. The one piece of server code, `worker/index.js`, runs only for video files: it answers byte-range requests, which Safari needs before it will play a video and which Cloudflare's static hosting does not do by itself.
