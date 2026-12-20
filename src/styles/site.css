@@ -1,0 +1,796 @@
+:root {
+  --pink: #f6b9cb;
+  --grey: #a8a3a6;
+
+  /* Width of the profile column; hero proportions are derived from it. */
+  --w: min(100vw, 35rem);
+  --pad: 14px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.45, 0.05, 0.25, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --sans: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Helvetica Neue', system-ui, sans-serif;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: #000;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  overflow-x: clip;
+  color: #fff;
+  font: 500 1rem/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+picture,
+svg,
+canvas {
+  display: block;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+}
+
+/* Brand inks, used by the icon row, the card chips and the colour tiles. */
+.brand--instagram {
+  --ink: url(#instagram-ink) #ff0069;
+  --pop: var(--tile);
+  --tile: radial-gradient(130% 130% at 22% 112%, #ffd600 0%, #ff7a00 22%, #ff0069 46%, #d300c5 68%, #7638fa 100%);
+}
+
+.brand--discord {
+  --ink: #5865f2;
+  --pop: #5865f2;
+  --tile: radial-gradient(120% 140% at 85% -10%, #8c96ff 0%, #5865f2 45%, #3b45c9 100%);
+}
+
+.brand--tiktok {
+  --ink: #000;
+  --pop: linear-gradient(135deg, #25f4ee, #fe2c55);
+  --tile:
+    radial-gradient(60% 90% at 12% 100%, rgb(37 244 238 / 0.5), transparent 70%),
+    radial-gradient(60% 90% at 90% 0%, rgb(254 44 85 / 0.55), transparent 70%), #0b0b0d;
+}
+
+.brand--etsy {
+  --ink: #f1641e;
+  --pop: #f1641e;
+  --tile: radial-gradient(120% 150% at 12% -20%, #ffa565 0%, #f1641e 48%, #c4460f 100%);
+}
+
+/* ───────── Backdrop: the portrait, blurred ───────── */
+
+.backdrop {
+  position: fixed;
+  top: -15%;
+  left: -15%;
+  width: 130%;
+  height: 130lvh;
+  object-fit: cover;
+  filter: blur(56px) saturate(1.35) brightness(0.85);
+  animation:
+    fade-in 1.6s ease backwards,
+    wander 36s ease-in-out infinite alternate;
+}
+
+/* The blurred colours drift slowly, so the page never sits quite still. */
+@keyframes wander {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 3%, 0) scale(1.16) rotate(4deg);
+  }
+}
+
+/* ───────── Petals ───────── */
+
+.petals {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2.4s ease 0.6s;
+}
+
+.petals.is-live {
+  opacity: 1;
+}
+
+.petals--far {
+  z-index: 1;
+}
+
+.petals--near {
+  z-index: 3;
+}
+
+/* ───────── Column ───────── */
+
+.profile {
+  position: relative;
+  z-index: 2;
+  width: var(--w);
+  min-height: calc(100svh - 32px);
+  margin: 32px auto 0;
+  border-radius: 34px 34px 0 0;
+  background: #000;
+  box-shadow: 0 30px 90px rgb(0 0 0 / 0.55);
+  animation: column-in 1.2s var(--ease-out) backwards;
+}
+
+@keyframes column-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ───────── Hero ───────── */
+
+.hero {
+  position: relative;
+}
+
+.hero__photo {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 34px 34px 0 0;
+  background: #0d0a0b;
+}
+
+.hero__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Anchored to the bottom: any crop comes off the top of the frame. */
+  object-position: 50% 100%;
+  animation: expose 1.8s var(--ease-out) backwards;
+}
+
+/* Scrolling eases the portrait back and down, so the page slides over it. */
+@supports (animation-timeline: scroll()) {
+  .hero__photo img {
+    animation:
+      expose 1.8s var(--ease-out) backwards,
+      recede linear both;
+    animation-timeline: auto, scroll(root);
+    animation-range: normal, 0 90vh;
+  }
+}
+
+@keyframes recede {
+  to {
+    transform: translate3d(0, 9%, 0) scale(1.12);
+  }
+}
+
+.hero__photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 52%,
+    rgb(0 0 0 / 0.3) 66%,
+    rgb(0 0 0 / 0.74) 82%,
+    rgb(0 0 0 / 0.95) 94%,
+    #000 100%
+  );
+}
+
+@keyframes expose {
+  from {
+    filter: brightness(0.3) blur(8px);
+  }
+}
+
+.share {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.42);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.5s var(--ease-spring),
+    background-color 0.3s;
+  animation: fade-in 1s ease 1.4s backwards;
+}
+
+.share[hidden] {
+  display: none;
+}
+
+.share svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.share:active {
+  transform: scale(0.9);
+  transition-duration: 0.1s;
+}
+
+@media (hover: hover) {
+  .share:hover {
+    background: rgb(0 0 0 / 0.65);
+  }
+}
+
+.hero__id {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--w) * -0.235);
+  padding: 0 20px;
+  text-align: center;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Her name, written out by hand. src/lib/signature.ts cuts the letters. */
+.signature {
+  position: relative;
+  margin: 0 -20px calc(var(--w) * -0.035);
+}
+
+.signature__ink {
+  width: calc(var(--w) * 0.86);
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+  fill: #fff;
+  filter: drop-shadow(0 2px 12px rgb(0 0 0 / 0.7));
+}
+
+/* Inside each letter's mask a wide stroke runs along the outline; where it
+   has passed, the ink shows. */
+.signature__stroke {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 7;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  animation: ink var(--d) linear var(--t) backwards;
+}
+
+/* Starts a little past the end of the dash, so no speck shows early. */
+@keyframes ink {
+  from {
+    stroke-dashoffset: 1.04;
+  }
+}
+
+/* Once a letter is written its mask opens fully, so no hairline is missed. */
+.signature__flood {
+  fill: #fff;
+  animation: flood 0.3s ease var(--t) backwards;
+}
+
+@keyframes flood {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The pen tip: a point of light that main.ts moves along the letters. */
+.signature__pen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 10px 3px rgb(255 255 255 / 0.95),
+    0 0 30px 11px rgb(246 185 203 / 0.8);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.signature__pen.is-writing {
+  opacity: 1;
+}
+
+/* The finished signature catches the light once. */
+.signature.is-signed .signature__ink {
+  animation: signed 1.6s ease-out;
+}
+
+@keyframes signed {
+  from {
+    filter: drop-shadow(0 2px 12px rgb(0 0 0 / 0.7)) drop-shadow(0 0 16px rgb(246 185 203 / 0.95));
+  }
+}
+
+.handle {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--grey);
+}
+
+.bio {
+  margin: 8px 0 0;
+  font-size: clamp(0.8125rem, calc(var(--w) * 0.039), 0.9375rem);
+}
+
+.blossom {
+  display: inline-block;
+  margin: -6px -4px -6px 0;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: nod 4.5s ease-in-out 3s infinite;
+}
+
+.blossom.is-spun {
+  animation: spin 0.9s var(--ease-out);
+}
+
+/* Now and then the blossom nods, as a hint that it can be tapped. */
+@keyframes nod {
+  0%,
+  78%,
+  100% {
+    transform: rotate(0);
+  }
+  84% {
+    transform: rotate(-16deg) scale(1.12);
+  }
+  92% {
+    transform: rotate(12deg) scale(1.12);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0) scale(1.35);
+  }
+  to {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+.icons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icons li {
+  animation: pop 0.8s var(--ease-spring) calc(1300ms + var(--n) * 90ms) backwards;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+.icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.55s var(--ease-spring);
+}
+
+/* The brand colour floods in from the centre on hover or press. */
+.icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--pop);
+  transform: scale(0);
+  transition: transform 0.5s var(--ease-out);
+}
+
+.icon svg {
+  position: relative;
+  width: 23px;
+  height: 23px;
+  fill: var(--ink);
+  transition: fill 0.2s 0.08s;
+}
+
+.icon:active {
+  transform: scale(0.86);
+  transition-duration: 0.1s;
+}
+
+.icon:active::before,
+.icon:focus-visible::before {
+  transform: scale(1.05);
+}
+
+.icon:active svg,
+.icon:focus-visible svg {
+  fill: #fff;
+}
+
+@media (hover: hover) {
+  .icon:hover {
+    transform: translate3d(0, -4px, 0) scale(1.08);
+  }
+
+  .icon:hover::before {
+    transform: scale(1.05);
+  }
+
+  .icon:hover svg {
+    fill: #fff;
+  }
+}
+
+.rise {
+  animation: rise 1s var(--ease-out) calc(var(--d) * 1ms) backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+}
+
+/* ───────── Cards ───────── */
+
+.cards {
+  display: grid;
+  gap: 14px;
+  padding: 28px var(--pad) 0;
+}
+
+.cards__item {
+  transition:
+    opacity 0.9s ease,
+    transform 1.2s var(--ease-out);
+}
+
+.js:not(.reveal-all) .cards__item:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+
+.card {
+  --mx: 50%;
+  --my: 30%;
+  --tx: 0;
+  --ty: 0;
+  position: relative;
+  display: block;
+  aspect-ratio: 5 / 2;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 18px;
+  background: #151214;
+  color: #fff;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  transform: perspective(900px) rotateX(calc(var(--ty) * -3.5deg)) rotateY(calc(var(--tx) * 3.5deg));
+  transition: transform 0.7s var(--ease-out);
+}
+
+.card--photo {
+  aspect-ratio: 5 / 3;
+}
+
+.card__media,
+.card__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.card__media img {
+  object-fit: cover;
+}
+
+.card__media {
+  transition:
+    transform 1.4s var(--ease-out),
+    filter 0.8s ease;
+}
+
+.card__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Hidden until it is actually playing, so the photo covers any wait. */
+  opacity: 0;
+  transition:
+    opacity 0.6s ease,
+    transform 1.4s var(--ease-out),
+    filter 0.8s ease;
+}
+
+.card__video.is-playing {
+  opacity: 1;
+}
+
+.card__media--tile {
+  background: var(--tile);
+  overflow: hidden;
+}
+
+/* The brand mark again, oversized and running off the edge of the tile. */
+.card__media--tile svg {
+  position: absolute;
+  right: -4%;
+  top: 50%;
+  width: 46%;
+  fill: #fff;
+  opacity: 0.16;
+  transform: translate3d(calc(var(--tx) * -14px), calc(-50% + var(--ty) * -10px), 0) rotate(calc(-12deg + var(--tx) * 5deg));
+  transition: transform 0.9s var(--ease-out);
+}
+
+.card--photo::before {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  z-index: 1;
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.72), transparent);
+}
+
+/* A pool of light under the pointer or the fingertip. */
+.card__light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(60% 90% at var(--mx) var(--my), rgb(255 255 255 / 0.3), transparent 70%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.card__chip {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+}
+
+.card__chip svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--ink);
+}
+
+.card__text {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  display: grid;
+  gap: 1px;
+  padding: 0 16px 14px;
+  text-align: center;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.45);
+}
+
+.card__name {
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.card__detail {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  opacity: 0.9;
+}
+
+@media (hover: hover) {
+  .card:hover .card__media,
+  .card:hover .card__video {
+    transform: scale(1.06);
+    filter: brightness(1.06);
+  }
+
+  .card:hover .card__light {
+    opacity: 1;
+  }
+}
+
+.card:focus-visible .card__light {
+  opacity: 1;
+}
+
+/* Touch feedback: the card dips under the finger and light blooms there. */
+.card.is-pressed {
+  transform: perspective(900px) rotateX(calc(var(--ty) * -3.5deg)) rotateY(calc(var(--tx) * 3.5deg)) scale(0.96);
+  transition: transform 0.14s ease-out;
+}
+
+/* Letting go springs back with a little overshoot. */
+.card:not(.is-pressed):not(:hover) {
+  transition: transform 0.7s var(--ease-spring);
+}
+
+.card.is-pressed .card__light {
+  opacity: 1;
+  transition-duration: 0.12s;
+}
+
+/* ───────── Close ───────── */
+
+.close {
+  padding: 44px 20px calc(36px + env(safe-area-inset-bottom));
+  color: #6f6a6d;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+/* ───────── Toast ───────── */
+
+.toast {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.5);
+  font-weight: 700;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, 12px, 0);
+  transition:
+    opacity 0.3s ease,
+    transform 0.6s var(--ease-spring);
+}
+
+.toast:empty {
+  display: none;
+}
+
+.toast.is-on {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
+
+/* ───────── Phones: the column becomes the page ───────── */
+
+@media (max-width: 620px) {
+  .profile {
+    min-height: 100svh;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .hero__photo {
+    border-radius: 0;
+  }
+
+  .share {
+    top: calc(14px + env(safe-area-inset-top));
+  }
+
+  .cards {
+    gap: 12px;
+    padding-top: 24px;
+  }
+}
+
+/* ───────── Stillness ───────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .backdrop,
+  .card,
+  .card:hover .card__media,
+  .card:hover .card__video,
+  .card.is-pressed,
+  .card__media--tile svg,
+  .icon:hover {
+    transform: none;
+  }
+
+  .card__media--tile svg {
+    transform: translate3d(0, -50%, 0) rotate(-12deg);
+  }
+
+  .js:not(.reveal-all) .cards__item:not(.is-in) {
+    opacity: 1;
+    transform: none;
+  }
+}
