@@ -5,6 +5,7 @@
   "main": "worker/index.js",
   "workers_dev": true,
   "preview_urls": true,
+  "routes": [{ "pattern": "alyssaohata.com", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

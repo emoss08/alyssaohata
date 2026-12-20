@@ -30,7 +30,13 @@ const petals = await getImage({ src: required('petals'), width: 512, format: 'we
     <meta property="og:type" content="profile" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    {Astro.site && <meta property="og:image" content={new URL('/alyssa.webp', Astro.site).href} />}
+    {Astro.site && (
+      <>
+        <link rel="canonical" href={Astro.site.href} />
+        <meta property="og:url" content={Astro.site.href} />
+        <meta property="og:image" content={new URL('/alyssa.webp', Astro.site).href} />
+      </>
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={sans700} as="font" type="font/woff2" crossorigin />
     <style set:html={`
